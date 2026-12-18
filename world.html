@@ -281,6 +281,7 @@ ROOMS.forEach(r=>{
 
 /* ---------- exhibits ---------- */
 const exhibits=[];
+const LINKOBJ=[];
 const glowMat = c => new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:.55});
 function exhibit(o){ // {x,z,r,k,title,html,marker?}
   o.r=o.r||2.6; exhibits.push(o);
@@ -486,18 +487,18 @@ exhibit({x:0,z:1.6,r:2.2,k:'Entrance',title:'Nine years in Tamil music and media
   // grid floor
   const grid = panel(14,14,(g,w,h)=>{ g.fillStyle='#06090b'; g.fillRect(0,0,w,h); g.strokeStyle='rgba(61,255,181,.35)'; g.lineWidth=2; const s=w/14; for(let i=0;i<=14;i++){ g.beginPath(); g.moveTo(i*s,0); g.lineTo(i*s,h); g.stroke(); g.beginPath(); g.moveTo(0,i*s); g.lineTo(w,i*s); g.stroke(); } },{px:80});
   grid.rotation.x=-Math.PI/2; grid.position.set(r.cx,0.006,cz); scene.add(grid);
-  const title = panel(8,2.2,(g,w,h)=>{ g.fillStyle='#06090b'; g.fillRect(0,0,w,h); T(g,'BONUS TRACKS · THE LABS',40,30,F(600,40,'M'),'#3dffb5'); wrap(g,'Things I build on the side to learn how products actually get made.',40,92,w-80,96,F(800,84,'A'),'#e9fff6'); });
+  const title = panel(8,2.2,(g,w,h)=>{ g.fillStyle='#06090b'; g.fillRect(0,0,w,h); T(g,'BONUS TRACKS · THE LABS',40,30,F(600,40,'M'),'#3dffb5'); wrap(g,'Things I build on the side. Tap any one to open it live.',40,92,w-80,96,F(800,84,'A'),'#e9fff6'); });
   put(title,r.x0+0.12,3.2,cz,'+x');
   const labs=[
-    {n:'Kadhal',y:'2025 · Product',c:'#ff4f8b',geo:new THREE.TorusKnotGeometry(0.32,0.11,90,12),x:-4,z:-3.4,
+    {n:'Kadhal',url:'https://kadhal-three.vercel.app',y:'2025 · Product',c:'#ff4f8b',geo:new THREE.TorusKnotGeometry(0.32,0.11,90,12),x:-4,z:-3.4,
       html:`<p>A dating product I designed and shipped end to end with no engineering background, built as part of PGP Bharat. The backend is currently unfunded, so the demo is partial.</p><div class="links"><a href="https://kadhal-three.vercel.app" target="_blank" rel="noopener">Open the demo ↗</a></div>`},
     {n:'Swara Sense',y:'2026 · Game',c:'#ffd166',geo:new THREE.IcosahedronGeometry(0.45,0),x:0.5,z:-3.4,
       html:`<p>A Carnatic ear-training game. Hear a swara, name it, get sharper. Built with Claude and live for anyone to play.</p><p class="note">Link coming here.</p>`},
-    {n:'Rockstar',y:'2026 · Game',c:'#b26bff',geo:new THREE.OctahedronGeometry(0.5,0),x:-4,z:3.4,
+    {n:'Rockstar',url:'https://rockstar-streettostadium.vercel.app',y:'2026 · Game',c:'#b26bff',geo:new THREE.OctahedronGeometry(0.5,0),x:-4,z:3.4,
       html:`<p>An open-world music career game. Play street gigs, earn, unlock genres and climb from street to stadium. Built as a prototype for a community where artists learn and earn.</p><div class="links"><a href="https://rockstar-streettostadium.vercel.app" target="_blank" rel="noopener">Play it ↗</a></div>`},
-    {n:'RAW',y:'2026 · Product',c:'#ff8a3d',geo:new THREE.BoxGeometry(0.6,0.6,0.6),x:-4,z:0,
+    {n:'RAW',url:'https://raw-studio-psi.vercel.app',y:'2026 · Product',c:'#ff8a3d',geo:new THREE.BoxGeometry(0.6,0.6,0.6),x:-4,z:0,
       html:`<p>An AI-native, browser-based music studio: a timeline, a piano roll and AI-generated sounds, built for Indian musicians to make music together.</p><div class="links"><a href="https://raw-studio-psi.vercel.app" target="_blank" rel="noopener">Open the studio ↗</a></div>`},
-    {n:'The business of entertainment',short:'Writing',y:'2026 · Writing',c:'#3dd5ff',geo:new THREE.SphereGeometry(0.42,18,12),x:0.5,z:3.4,wire:true,
+    {n:'The business of entertainment',short:'Writing',url:'https://www.instagram.com/rohit.vasudevan',y:'2026 · Writing',c:'#3dd5ff',geo:new THREE.SphereGeometry(0.42,18,12),x:0.5,z:3.4,wire:true,
       html:`<p>Short films decoding how the attention economy actually pays. In progress alongside PGP Bharat.</p><div class="links"><a href="https://www.instagram.com/rohit.vasudevan" target="_blank" rel="noopener">Follow along ↗</a></div>`},
   ];
   r.spin=[];
@@ -509,6 +510,7 @@ exhibit({x:0,z:1.6,r:2.2,k:'Entrance',title:'Nine years in Tamil music and media
     m.position.set(px,1.75,pz); scene.add(m); r.spin.push(m);
     const lab=panel(1.6,0.5,(g,w,h)=>{ g.fillStyle='rgba(6,9,11,.85)'; g.fillRect(0,0,w,h); g.fillStyle=l.c; g.fillRect(0,h-5,w,5); T(g,l.short||l.n,w/2,h/2,F(800,48,'A'),'#f2fff9','center','middle'); },{px:200});
     lab.position.set(px,2.45,pz); scene.add(lab); r.labels=(r.labels||[]); r.labels.push(lab);
+    if(l.url){ LINKOBJ.push({o:m,url:l.url},{o:lab,url:l.url}); }
     exhibit({x:px+(r.side==='L'?1.4:-1.4),z:pz,mx:px+1.3,r:1.9,k:l.y,title:l.n,color:l.c,html:l.html});
   });
 }
@@ -637,6 +639,17 @@ canvas.addEventListener('touchmove',e=>{ e.preventDefault(); for(const t of e.ch
   if(jt&&t.identifier===jt.id){ let dx=t.clientX-jt.x, dy=t.clientY-jt.y; const L=Math.hypot(dx,dy), M=48; if(L>M){dx*=M/L;dy*=M/L;} jv={x:dx/M,y:dy/M}; knob.style.transform=`translate(${dx}px,${dy}px)`; }
   else if(lt&&t.identifier===lt.id){ const dx=t.clientX-lt.x, dy=t.clientY-lt.y; lt.x=t.clientX; lt.y=t.clientY; player.yaw-=dx*0.006; player.pitch=Math.max(-1.1,Math.min(1.1,player.pitch-dy*0.005)); } } },{passive:false});
 const tend=e=>{ for(const t of e.changedTouches){ if(jt&&t.identifier===jt.id){ jt=null; jv={x:0,y:0}; joy.style.display='none'; } if(lt&&t.identifier===lt.id) lt=null; } };
+/* tap a Labs exhibit to open the live work */
+let tapStart=null; const rayc=new THREE.Raycaster(); const ndc=new THREE.Vector2();
+canvas.addEventListener('pointerdown',e=>{ tapStart={x:e.clientX,y:e.clientY,t:performance.now()}; });
+canvas.addEventListener('pointerup',e=>{
+  if(!tapStart) return; const moved=Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y), dt=performance.now()-tapStart.t; tapStart=null;
+  if(moved>8||dt>500||!LINKOBJ.length) return;
+  const rc=canvas.getBoundingClientRect(); ndc.set(((e.clientX-rc.left)/rc.width)*2-1, -((e.clientY-rc.top)/rc.height)*2+1);
+  rayc.setFromCamera(ndc,camera); const hit=rayc.intersectObjects(LINKOBJ.map(x=>x.o),false)[0];
+  if(hit && hit.distance<9){ const L=LINKOBJ.find(x=>x.o===hit.object); if(L) window.open(L.url,'_blank','noopener'); }
+});
+canvas.addEventListener('pointermove',e=>{ if(drag||!LINKOBJ.length) return; const rc=canvas.getBoundingClientRect(); ndc.set(((e.clientX-rc.left)/rc.width)*2-1, -((e.clientY-rc.top)/rc.height)*2+1); rayc.setFromCamera(ndc,camera); const h=rayc.intersectObjects(LINKOBJ.map(x=>x.o),false)[0]; canvas.style.cursor=(h&&h.distance<9)?'pointer':''; });
 canvas.addEventListener('touchend',tend); canvas.addEventListener('touchcancel',tend);
 
 addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight,false); });

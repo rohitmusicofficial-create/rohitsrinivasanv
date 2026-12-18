@@ -1,0 +1,23 @@
+name: Keep app backends awake
+# Supabase free projects pause after a week with no activity.
+# This pings Kadhal and RAW every 3 days, using the public keys each live app already serves.
+on:
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Kadhal and RAW
+        run: |
+          ping() {
+            cfg=$(curl -fsSL "$1/config.js" || true)
+            url=$(printf '%s' "$cfg" | grep -oiE 'https://[a-z0-9]+\.supabase\.co' | head -1)
+            key=$(printf '%s' "$cfg" | grep -oE 'eyJ[A-Za-z0-9._-]+' | head -1)
+            if [ -z "$url" ] || [ -z "$key" ]; then echo "$1: no Supabase settings found, skipped"; return 0; fi
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url/rest/v1/" -H "apikey: $key" -H "Authorization: Bearer $key")
+            echo "$1 -> $url : HTTP $code"
+          }
+          ping https://kadhal-three.vercel.app
+          ping https://raw-studio-psi.vercel.app
